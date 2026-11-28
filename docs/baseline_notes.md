@@ -67,7 +67,7 @@ Operational notes: the first long run was stopped by a 4-hour timeout I had set,
 
 All four pathologies finished on 11/1 (400 cases, scored with the framework's own evaluator). The mean is 7.5 points below the paper's. Appendicitis is the easiest pathology in both; the order of the other three differs (in the paper pancreatitis is lowest at 44.1, in this run it is second highest at 48.0, above diverticulitis and cholecystitis).
 
-Read the comparison with care. With 100 cases per pathology the 95% interval on one accuracy is about plus or minus 10 points, and the model, data version and quantization all differ from the paper. A gap does not by itself show that the framework was reproduced wrongly or rightly.
+Read the comparison with care. 95% Wilson intervals for this run: appendicitis 65.4–82.3, cholecystitis 21.9–39.6, diverticulitis 28.2–46.8, pancreatitis 38.5–57.7; mean 47.4, 95% CI 42.8–52.0. The paper's 54.9 lies outside that interval: the 7.5-point gap (95% CI 2.5–12.4, z = 2.94) is larger than sampling noise, and most of it comes from cholecystitis, the only pathology whose published value is outside our interval. The model, data version and quantization all differ from the paper, so this run cannot say which of them causes the gap. Report it as a reduced-scale reproduction that is significantly below the published mean. Computation and the full requirement check: [`baseline_requirements_check.md`](baseline_requirements_check.md).
 
 ## Overlap with the test split
 
