@@ -12,7 +12,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from clinverify.models.training_data import (
-    TrainingError, digest, encode_row, json_digest, load_bundle, new_private_dir,
+    TrainingError, _token_ids, digest, encode_row, json_digest, load_bundle, new_private_dir,
     plan_target, training_settings, write_json,
 )
 from clinverify.plan import DIAGNOSES
@@ -69,15 +69,22 @@ class CompletionCollator:
                 for key, pad in [("input_ids", self.pad_id), ("attention_mask", 0), ("labels", -100)]}
 
 
+def template_kwargs(tokenizer) -> dict:
+    """Hybrid reasoning models (Qwen3.5, Granite 4.2) are served with thinking off (vllm_client.VLLM), so training
+    uses the same no-thinking chat format. Templates without the switch get no extra arguments."""
+    return {"enable_thinking": False} if "enable_thinking" in str(getattr(tokenizer, "chat_template", "") or "") else {}
+
+
 def generate_validation(model, tokenizer, rows, task, count, max_new_tokens):
     import torch
     outputs, exact, correct, parseable = [], 0, 0, 0
     model.eval()
     device = model.get_input_embeddings().weight.device
     for row in rows[:count]:
-        prefix = tokenizer.apply_chat_template([
+        prefix = _token_ids(tokenizer.apply_chat_template([
             {"role": "system", "content": row["system"]},
-            {"role": "user", "content": row["user"]}], tokenize=True, add_generation_prompt=True)
+            {"role": "user", "content": row["user"]}], tokenize=True, add_generation_prompt=True,
+            **template_kwargs(tokenizer)))
         x = torch.tensor([prefix], device=device)
         with torch.no_grad():
             y = model.generate(x, attention_mask=torch.ones_like(x), max_new_tokens=max_new_tokens,
@@ -136,7 +143,8 @@ def run(args, root: Path) -> dict:
         raise TrainingError("tokenizer needs a chat template and EOS token")
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
-    encoded = {k: [encode_row(tokenizer, row, args.max_length) for row in v] for k, v in rows.items()}
+    encoded = {k: [encode_row(tokenizer, row, args.max_length, template_kwargs(tokenizer)) for row in v]
+               for k, v in rows.items()}
     lengths = {k: {"examples": len(v), "max_tokens": max(len(r["input_ids"]) for r in v),
                     "completion_tokens": sum(sum(t != -100 for t in r["labels"]) for r in v)} for k, v in encoded.items()}
     if args.cpu_smoke and max(v["max_tokens"] for v in lengths.values()) + args.max_new_tokens > 1024:
@@ -146,6 +154,7 @@ def run(args, root: Path) -> dict:
            "mode": "cpu_smoke" if args.cpu_smoke else "preflight" if args.preflight else "lora_training",
            "bundle_sha256": digest(args.bundle / "manifest.json"), "base_model_files_sha256": fingerprint,
            "decision": manifest["decision"], "lengths": lengths,
+           "chat_template_kwargs": template_kwargs(tokenizer),
            "python": platform.python_version(),
            "packages": {p: version(p) for p in ["torch", "transformers", "peft", "accelerate", "tokenizers", "safetensors"]},
            "settings": {k: getattr(args, k) for k in ["seed", "epochs", "max_steps", "learning_rate", "max_length",
