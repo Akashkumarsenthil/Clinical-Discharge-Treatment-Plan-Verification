@@ -63,6 +63,10 @@ Runs on synthetic data write to `results/synthetic/` and never touch the real sp
 | generate Model A plans from the DuckDB warehouse | `python scripts/generate_model_a_plans.py --cohort validation --seed 298 --from-warehouse` (needs `MIMIC_DIR` warehouse after `run_pipeline.py`; CSV path remains the default without the flag) |
 | score plans with G-Eval (local Ollama judge) | `python scripts/run_geval.py --plans <plans.json> --judge-model llama3.1:8b` — judge freeze: [`docs/geval_judge_freeze.md`](docs/geval_judge_freeze.md) (saved JSON omits `case_context`) |
 | see the four-way ablation table (A0 / A+RAG / A+FT / A+RAG+FT) | [`docs/four_way_ablation_table.md`](docs/four_way_ablation_table.md) |
+| compare four ~8B models x base/RAG/FT/RAG+FT (vLLM, judge calibration) | `scripts/four_way.py` (steps `prep`, `targets`, `generate`, `score`, `judge`); one command on a Windows GPU PC: `scripts/run_four_way.ps1`. Judge: [`docs/geval_judge_freeze.md`](docs/geval_judge_freeze.md) |
+| run Model A, Model C and scoring on a Windows GPU PC with Docker | `scripts/run_local_gpu.ps1 -MimicDir <folder>` (validation split only; default model `qwen2.5:14b`) |
+| run the no-notes ablation (labs, age and sex only) | `scripts/run_structured_only.py`; results: [`docs/structured_only_ablation.md`](docs/structured_only_ablation.md) |
+| test whether two models differ on the same cases | `python scripts/paired_test.py --a <run A>.json --b <run B>.json --outcome checked_acceptance --cohort validation` (exact McNemar) |
 | RAG prep (embed model + public guideline text, no MIMIC) | Embedder: [`docs/rag_embed_model.md`](docs/rag_embed_model.md) (`nomic-embed-text`). Corpus: [`data/guidelines/SOURCES.md`](data/guidelines/SOURCES.md) |
 | follow tasks | Linear links at the end of this page |
 
@@ -146,7 +150,7 @@ Main findings: classes are imbalanced (appendicitis 957 vs diverticulitis 257, 3
 ## Project status
 
 **DATA 298A (this semester):** verifier, team-written rule set, evaluation harness, benchmark, Model A, and the reproduced Hager et al. baseline.
-**DATA 298B (next semester):** Models B, C and D, the full four-model comparison, expanded ablation and failure study, and a secondary case study on software deployment pipelines (which rules transfer, which do not).
+**DATA 298B (next semester):** Models B and D (Model C's repair loop is already implemented and run on validation only), the full four-model comparison, expanded ablation and failure study, and a secondary case study on software deployment pipelines (which rules transfer, which do not).
 
 | Workstream | State |
 |---|---|
@@ -198,8 +202,10 @@ src/clinverify/
     plan.py         starter schema for a structured plan
     rules/          rule interface (done) and the rule catalog (v2.1, 12 rules from 2025-2026 sources, pending team sign-off)
     verifier/       plan -> Z3 check, names every violated rule (done, tested on the v2.1 catalog)
-    models/         Model A (298A, implemented); Models B, C, D (298B) (planned)
-    eval/           evaluation harness (validity, escape rate, false rejects, solver time, bootstrap intervals); model_run.py (verify a batch of Model A plans)
+    models/         Model A (298A, implemented); Model C repair loop (model_c.py, implemented); vLLM client and LoRA fine-tuning
+                    (vllm_client.py, finetune.py, training_data.py); Models B and D (298B) (planned)
+    eval/           evaluation harness (validity, escape rate, false rejects, solver time, bootstrap intervals); model_run.py (verify a batch of Model A plans);
+                    geval.py and faithfulness.py (local LLM judges); seed_summary.py (seeds 298-300); paired.py (McNemar); adjudication.py (human labels)
 tests/              unit tests on synthetic data and toy rules
 .github/workflows/  CI: runs the tests on every push
 data/               data/README.md; data/splits holds case IDs only (all patient data is gitignored)
