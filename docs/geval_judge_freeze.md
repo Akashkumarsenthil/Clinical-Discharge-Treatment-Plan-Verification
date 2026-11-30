@@ -1,6 +1,9 @@
 # G-Eval judge freeze
 
-Two entries. **v2 is the judge for the four-way comparison** (`scripts/four_way.py`, PR #56). v1 is kept below as the earlier smoke-test record.
+Two entries, for two different comparisons:
+
+- **v2 (`gemma4:31b`)** judges the multi-model comparison in `scripts/four_way.py` (PR #56: four ~8B models, Llama among them).
+- **v1 (`llama3.1:8b`)** stays the judge for `scripts/run_geval.py` and the Model A table in [`four_way_ablation_table.md`](four_way_ablation_table.md) (A0 / A+RAG / A+FT / A+RAG+FT). Llama is not compared there, so it does not judge itself.
 
 ## v2: four-way comparison judge
 
@@ -41,7 +44,7 @@ Do **not** change the judge model, prompts, criteria or the calibration gate wit
 
 ---
 
-## v1: smoke-test judge (superseded for the four-way comparison)
+## v1: smoke-test judge and Model A table judge (not used for the multi-model comparison)
 
 **Status:** frozen for local smoke / four-way table work  
 **Date:** 2026-11-14  
