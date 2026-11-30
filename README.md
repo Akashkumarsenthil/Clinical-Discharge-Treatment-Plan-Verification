@@ -52,6 +52,7 @@ Runs on synthetic data write to `results/synthetic/` and never touch the real sp
 | validate the extracted case facts (manual audit) | `scripts/sample_for_audit.py`, then `scripts/summarize_audit.py` (steps in `docs/case_facts_mapping.md`) |
 | see what Model A must output | [`docs/model_a_plan_format.md`](docs/model_a_plan_format.md) |
 | verify a set of plans | `python scripts/verify_model_plans.py --plans <file>` |
+| run Model C (Z3 names the broken rule, the model revises the plan, up to 3 rounds) | `python scripts/generate_model_c_plans.py --dry-run`; real runs: `--initial-plans <Model A .jsonl>`, then score each `_round<k>.json` with `verify_model_plans.py` (round 0 = Model A) |
 | score labeled plans (validity, escape rate) | `python scripts/run_eval.py --plans tests/data/catalog_labeled_plans.json --rules clinverify.rules.catalog` |
 | understand the data pipeline and splits | [`docs/data_engineering.md`](docs/data_engineering.md), [`docs/split_leakage_check.md`](docs/split_leakage_check.md) |
 | see the metrics and targets | [`docs/metrics.md`](docs/metrics.md) |
