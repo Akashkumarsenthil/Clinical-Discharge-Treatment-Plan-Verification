@@ -33,11 +33,12 @@ Pass `--judge-model gemma4:31b` (or `-JudgeModel gemma4:31b` in `scripts/run_fou
 ### Evidence (no patient text)
 
 - Calibration, as reported by Rajesh in PR #56 on an RTX 4090: `gemma4:31b` passed 9/9. `gemma3:1b` failed at 4/9 (it answered SUPPORTED to everything), so the gate works.
+- That 9/9 was measured before commit `ee5a46c`, which changed the R-PAN-001 probe to the real decision wording and made `parse_label` match whole words. **Re-run the calibration with `gemma4:31b` before any four-way result is reported.**
 - The calibration file `results/model_runs/four_way/judge_calibration_gemma4_31b.json` is written on the machine that runs the judge (gitignored). Re-check it there before the results are reported.
 
 ### Open before results are reported
 
-- The R-PAN-001 calibration probe uses easier wording than the real decision text; align it (PR #56 review, point 1).
+- Re-run the judge calibration after commit `ee5a46c` (see Evidence).
 - Confirm that a non-thinking judge still returns scores with `think: False` (PR #56 review, point 2). This matters only if a v1-style run is repeated.
 
 Do **not** change the judge model, prompts, criteria or the calibration gate without a new entry here (v3). MIMIC and clinical notes must never go to a hosted API.
