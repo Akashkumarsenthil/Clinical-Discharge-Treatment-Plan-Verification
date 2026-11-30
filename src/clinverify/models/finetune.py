@@ -12,7 +12,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from clinverify.models.training_data import (
-    TrainingError, digest, encode_row, json_digest, load_bundle, new_private_dir,
+    TrainingError, _token_ids, digest, encode_row, json_digest, load_bundle, new_private_dir,
     plan_target, training_settings, write_json,
 )
 from clinverify.plan import DIAGNOSES
@@ -69,15 +69,50 @@ class CompletionCollator:
                 for key, pad in [("input_ids", self.pad_id), ("attention_mask", 0), ("labels", -100)]}
 
 
+# LoRA targets for vision-language checkpoints: attention and MLP projections of the language model only.
+LANGUAGE_MODEL_ONLY = r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)$"
+
+
+class MistralTrainingTokenizer:
+    """mistral-common tokenizers validate message order: the default ("serving") mode refuses a conversation that ends
+    with the assistant, and "finetuning" mode refuses one that does not. Prompts use the serving tokenizer (as vLLM
+    does at inference) and prompt + answer the finetuning one. Verified for Ministral 3 8B: the prompt is an exact
+    token prefix of the full sequence, and the trained part is the answer plus EOS. Everything else is delegated."""
+
+    def __init__(self, serving, finetuning):
+        self._serving, self._finetuning = serving, finetuning
+
+    def apply_chat_template(self, messages, **kw):
+        tok = self._finetuning if messages and messages[-1]["role"] == "assistant" else self._serving
+        return tok.apply_chat_template(messages, **kw)
+
+    def __getattr__(self, name):
+        return getattr(self._serving, name)
+
+    def __setattr__(self, name, value):
+        if name.startswith("_"):
+            object.__setattr__(self, name, value)
+        else:
+            setattr(self._serving, name, value)
+            setattr(self._finetuning, name, value)
+
+
+def template_kwargs(tokenizer) -> dict:
+    """Hybrid reasoning models (Qwen3.5, Granite 4.2) are served with thinking off (vllm_client.VLLM), so training
+    uses the same no-thinking chat format. Templates without the switch get no extra arguments."""
+    return {"enable_thinking": False} if "enable_thinking" in str(getattr(tokenizer, "chat_template", "") or "") else {}
+
+
 def generate_validation(model, tokenizer, rows, task, count, max_new_tokens):
     import torch
     outputs, exact, correct, parseable = [], 0, 0, 0
     model.eval()
     device = model.get_input_embeddings().weight.device
     for row in rows[:count]:
-        prefix = tokenizer.apply_chat_template([
+        prefix = _token_ids(tokenizer.apply_chat_template([
             {"role": "system", "content": row["system"]},
-            {"role": "user", "content": row["user"]}], tokenize=True, add_generation_prompt=True)
+            {"role": "user", "content": row["user"]}], tokenize=True, add_generation_prompt=True,
+            **template_kwargs(tokenizer)))
         x = torch.tensor([prefix], device=device)
         with torch.no_grad():
             y = model.generate(x, attention_mask=torch.ones_like(x), max_new_tokens=max_new_tokens,
@@ -130,13 +165,19 @@ def run(args, root: Path) -> dict:
         fingerprint = {"random_tiny_gpt2": "constructed locally; no pretrained model"}
     else:
         tokenizer = AutoTokenizer.from_pretrained(str(args.model_dir), local_files_only=True, trust_remote_code=False)
+        if type(tokenizer).__name__ == "MistralCommonBackend":
+            tokenizer = MistralTrainingTokenizer(tokenizer, AutoTokenizer.from_pretrained(
+                str(args.model_dir), local_files_only=True, trust_remote_code=False, mode="finetuning"))
         model = None
         fingerprint = model_fingerprint(args.model_dir)
-    if not tokenizer.chat_template or tokenizer.eos_token_id is None:
+    # mistral-common tokenizers carry their chat format internally (chat_template is empty but valid).
+    has_template = bool(tokenizer.chat_template) or isinstance(tokenizer, MistralTrainingTokenizer)
+    if not has_template or tokenizer.eos_token_id is None:
         raise TrainingError("tokenizer needs a chat template and EOS token")
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
-    encoded = {k: [encode_row(tokenizer, row, args.max_length) for row in v] for k, v in rows.items()}
+    encoded = {k: [encode_row(tokenizer, row, args.max_length, template_kwargs(tokenizer)) for row in v]
+               for k, v in rows.items()}
     lengths = {k: {"examples": len(v), "max_tokens": max(len(r["input_ids"]) for r in v),
                     "completion_tokens": sum(sum(t != -100 for t in r["labels"]) for r in v)} for k, v in encoded.items()}
     if args.cpu_smoke and max(v["max_tokens"] for v in lengths.values()) + args.max_new_tokens > 1024:
@@ -146,6 +187,7 @@ def run(args, root: Path) -> dict:
            "mode": "cpu_smoke" if args.cpu_smoke else "preflight" if args.preflight else "lora_training",
            "bundle_sha256": digest(args.bundle / "manifest.json"), "base_model_files_sha256": fingerprint,
            "decision": manifest["decision"], "lengths": lengths,
+           "chat_template_kwargs": template_kwargs(tokenizer),
            "python": platform.python_version(),
            "packages": {p: version(p) for p in ["torch", "transformers", "peft", "accelerate", "tokenizers", "safetensors"]},
            "settings": {k: getattr(args, k) for k in ["seed", "epochs", "max_steps", "learning_rate", "max_length",
@@ -166,8 +208,18 @@ def run(args, root: Path) -> dict:
         precision = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
         quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                   bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=precision) if args.load_in_4bit else None
-        model = AutoModelForCausalLM.from_pretrained(str(args.model_dir), local_files_only=True,
-                    trust_remote_code=False, quantization_config=quant, torch_dtype=precision, device_map={"": 0})
+        load = dict(local_files_only=True, trust_remote_code=False, quantization_config=quant, dtype=precision,
+                    device_map={"": 0})
+        try:
+            model = AutoModelForCausalLM.from_pretrained(str(args.model_dir), **load)
+        except ValueError as err:
+            if "Unrecognized configuration class" not in str(err):
+                raise
+            # Vision-language checkpoints (Ministral 3 is Mistral3Config) have no causal-LM mapping: load the full
+            # model and adapt only its language model (see lora_targets); the vision encoder is never trained.
+            from transformers import AutoModelForImageTextToText
+            model = AutoModelForImageTextToText.from_pretrained(str(args.model_dir), **load)
+            run["loaded_as"] = "image_text_to_text_language_model_only"
         if args.load_in_4bit:
             model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True,
                                                     gradient_checkpointing_kwargs={"use_reentrant": False})
@@ -185,8 +237,10 @@ def run(args, root: Path) -> dict:
     if args.cpu_smoke:
         # Save the unwrapped random base before injecting LoRA layers.
         model.save_pretrained(out / "smoke_base", safe_serialization=True)
+    targets = ["c_attn"] if args.cpu_smoke else (LANGUAGE_MODEL_ONLY if run.get("loaded_as") else "all-linear")
+    run["lora_target_modules"] = targets
     config = LoraConfig(task_type="CAUSAL_LM", r=args.lora_rank, lora_alpha=args.lora_alpha,
-                        lora_dropout=0.05, bias="none", target_modules=["c_attn"] if args.cpu_smoke else "all-linear")
+                        lora_dropout=0.05, bias="none", target_modules=targets)
     model = get_peft_model(model, config)
     run["trainable_parameters"], run["total_parameters"] = model.get_nb_trainable_parameters()
     write_json(out / "run.started.json", run)

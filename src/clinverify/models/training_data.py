@@ -284,11 +284,20 @@ def load_bundle(bundle: Path, root: Path, allow_real: bool = False) -> tuple[dic
     return m, rows
 
 
-def encode_row(tokenizer, row: dict, max_length: int) -> dict:
+def _token_ids(encoded) -> list[int]:
+    """apply_chat_template(tokenize=True) returns a list in transformers 4.x and a BatchEncoding (dict) in 5.x."""
+    ids = encoded["input_ids"] if hasattr(encoded, "keys") else encoded
+    return list(ids)
+
+
+def encode_row(tokenizer, row: dict, max_length: int, template_kwargs: dict | None = None) -> dict:
+    """template_kwargs: extra chat-template arguments, e.g. {"enable_thinking": False} for hybrid reasoning models,
+    so training sees the same no-thinking prompt format as inference."""
+    kw = template_kwargs or {}
     messages = [{"role": "system", "content": row["system"]}, {"role": "user", "content": row["user"]}]
-    prefix = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True)
-    tokens = tokenizer.apply_chat_template(messages + [{"role": "assistant", "content": row["completion"]}],
-                                           tokenize=True, add_generation_prompt=False)
+    prefix = _token_ids(tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, **kw))
+    tokens = _token_ids(tokenizer.apply_chat_template(messages + [{"role": "assistant", "content": row["completion"]}],
+                                                      tokenize=True, add_generation_prompt=False, **kw))
     if tokens[:len(prefix)] != prefix or len(tokens) <= len(prefix):
         raise TrainingError("chat template has no unambiguous completion boundary")
     if len(tokens) > max_length:
