@@ -17,6 +17,8 @@ Model E is a TF-IDF + logistic regression reference on the same validation cases
 | Checked acceptance (336 covered) | **18.8%** (63/336) | **14.6%** (49/336) | **−4.2 pp** |
 | Joint success (460) | **16.3%** | **12.0%** | **−4.3 pp** |
 
+**Uncertainty.** 95% intervals for checked acceptance: Model E 14.9–23.3, Model A 11.2–18.8. The 4.2-point gap is not statistically established (unpaired z = 1.45; a paired test needs the per-case files). Model A's 14.6% equals the majority-class guess (14.3%). See [`baseline_requirements_check.md`](baseline_requirements_check.md).
+
 **Interpretation.** A large prompted LLM does not beat a cheap text classifier at naming the pathology here, and it produces fewer verifier-accepted plans with a decided clinical check. The project’s value is the **checker**, not a claim that Model A is the best diagnostic model.
 
 ## 2. Loses most often to “cannot decide,” not to a named rule break
