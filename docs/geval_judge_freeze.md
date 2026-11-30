@@ -36,10 +36,13 @@ Pass `--judge-model gemma4:31b` (or `-JudgeModel gemma4:31b` in `scripts/run_fou
 - That 9/9 was measured before commit `ee5a46c`, which changed the R-PAN-001 probe to the real decision wording and made `parse_label` match whole words. **Re-run the calibration with `gemma4:31b` before any four-way result is reported.**
 - The calibration file `results/model_runs/four_way/judge_calibration_gemma4_31b.json` is written on the machine that runs the judge (gitignored). Re-check it there before the results are reported.
 
+### Checked: `think: False` with a non-thinking judge
+
+Checked on 2026-11-30 with `llama3.1:8b` (local Ollama 0.40.16) on an invented case, no patient data: the G-Eval call with `think: False` returned the bare score ("5") for all four criteria, no error and no neutral fallback. So the v1 judge still works with the new setting (PR #56 review, point 2).
+
 ### Open before results are reported
 
 - Re-run the judge calibration after commit `ee5a46c` (see Evidence).
-- Confirm that a non-thinking judge still returns scores with `think: False` (PR #56 review, point 2). This matters only if a v1-style run is repeated.
 
 Do **not** change the judge model, prompts, criteria or the calibration gate without a new entry here (v3). MIMIC and clinical notes must never go to a hosted API.
 
