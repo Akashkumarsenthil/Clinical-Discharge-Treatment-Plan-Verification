@@ -26,7 +26,7 @@ template text itself is not in the repository; check the wording against the cou
 
 ### 2.1 Baseline reproduction
 
-| Pathology | Paper (OASST 70B, n=600 each) | Ours (Llama 3.1 8B, 4-bit) | 95% CI (ours) | Paper inside our CI? |
+| Pathology | Paper (OASST 70B; n = 957 / 648 / 257 / 538) | Ours (Llama 3.1 8B, 4-bit) | 95% CI (ours) | Paper inside our CI? |
 |---|---:|---:|---|---|
 | Appendicitis | 82.0 | 74.7 (74/99) | 65.4–82.3 | yes (at the edge) |
 | Cholecystitis | 48.0 | 30.0 (30/100) | 21.9–39.6 | **no** |
@@ -34,7 +34,7 @@ template text itself is not in the repository; check the wording against the cou
 | Pancreatitis | 44.1 | 48.0 (48/100) | 38.5–57.7 | yes |
 | **Mean** | **54.9** | **47.4** | **42.8–52.0** | **no** |
 
-Gap to the paper: 7.5 points, 95% CI 2.5–12.4 (z = 2.94, the paper's own sampling error included). **The gap is
+Gap to the paper: 7.5 points, 95% CI 2.4–12.6 (z = 2.87, the paper's own sampling error included, with the paper's real case counts per pathology: 957 appendicitis, 648 cholecystitis, 257 diverticulitis, 538 pancreatitis). **The gap is
 real, not noise.** Most of it comes from cholecystitis. The likely cause is the 8B model instead of 70B (the paper
 also reports large differences between models), but this run cannot separate model size from data version or
 quantization. Say "reduced-scale reproduction, significantly below the published mean, mostly from cholecystitis",

@@ -14,7 +14,7 @@ Runs resume: rerunning the same command continues where it stopped.
 #>
 param(
     [Parameter(Mandatory)] [string] $MimicDir,
-    [string] $Model = "qwen2.5:32b",
+    [string] $Model = "qwen2.5:14b",              # the reported Model A; another model is a new run, not Model A
     [int] $Seed = 298,
     [int] $MaxRounds = 3,
     [int] $Limit = 0,

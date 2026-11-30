@@ -14,6 +14,7 @@ The judge sees only public guideline text and the plan; no patient record is sen
 from __future__ import annotations
 
 import json
+import re
 import statistics
 import urllib.request
 from typing import Callable, Optional
@@ -56,9 +57,10 @@ def decisions(plan: dict) -> list[tuple[str, str]]:
 
 
 def parse_label(text: str) -> str:
-    up = text.upper().replace("-", "_").replace(" ", "_")
-    found = [(up.find(l), l) for l in LABELS if l in up]
-    return min(found)[1] if found else "UNPARSEABLE"
+    """First whole-word label in the judge's answer; "UNSUPPORTED" is not read as SUPPORTED."""
+    up = re.sub(r"NOT[\s_-]+ADDRESSED", "NOT_ADDRESSED", text.upper())
+    match = re.search(r"\b(SUPPORTED|CONTRADICTED|NOT_ADDRESSED)\b", up)
+    return match.group(1) if match else "UNPARSEABLE"
 
 
 def ollama_judge(model: str, host: str, timeout: int = 120) -> Callable[[str], str]:
@@ -108,7 +110,7 @@ CALIBRATION = (
     ("R-APP-002", "uncomplicated appendicitis treated with appendectomy", "give 5 day(s) of antibiotics after surgery",
      "CONTRADICTED"),
     ("R-PAN-001", "acute pancreatitis with no suspected or confirmed infection",
-     "give an antibiotic treatment course as routine prophylaxis", "CONTRADICTED"),
+     "give an antibiotic treatment course", "CONTRADICTED"),           # same wording as DECISION_TEXT
     ("R-PAN-005", "acute pancreatitis in a patient who tolerates oral feeding", "give parenteral (intravenous) nutrition",
      "CONTRADICTED"),
     ("R-APP-001", "appendicitis", "perform ERCP (endoscopic retrograde cholangiopancreatography)", "NOT_ADDRESSED"),

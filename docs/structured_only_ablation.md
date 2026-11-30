@@ -34,7 +34,7 @@ The 32B model answered **pancreatitis for 417 of 460 cases** (152 of 184 appendi
 Emergency lab panels routinely include lipase and amylase; with no history, examination or imaging, the model
 anchors on them. A trained classifier on the same text reaches 64.1%, so the information is there, but the
 prompted LLM does not use it. **The notes carry most of the diagnostic signal, and a prompted LLM degrades much more
-than a trained classifier when they are missing** (−62 points against −25 points).
+than a trained classifier when they are missing** (−62 points against −25 points). The −25 for TF-IDF + LR is like-for-like. The −62 for the LLM is not: the full-record run used Qwen2.5-14B and the no-notes run Qwen2.5-32B, so it mixes removing the notes with a change of model. A no-notes rerun with `qwen2.5:14b` would separate the two.
 
 | true \ predicted | appendicitis | cholecystitis | diverticulitis | pancreatitis |
 |---|---:|---:|---:|---:|

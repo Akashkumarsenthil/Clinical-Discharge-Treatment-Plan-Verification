@@ -1,7 +1,8 @@
 """Model C: LLM generation with the Z3 verifier in the loop (LLM-Modulo, Kambhampati et al. 2024).
 
 Round 0 is a Model A plan: same system prompt, record text, schema and seed (or Model A's saved plan, read from its
-.jsonl, so the comparison is exact). The plan is verified against the rule catalog using the record's case facts. If it
+.jsonl, so the comparison is exact). Round 0 equals Model A only where Model A produced a plan: a case Model A failed
+on is generated fresh, so report how many such cases a run has before comparing round 0 with Model A. The plan is verified against the rule catalog using the record's case facts. If it
 breaks a clinical rule, the rule IDs and violation messages go back to the model as a new chat turn and it rewrites the
 plan. This repeats until no clinical rule is violated or `max_rounds` repairs have been tried.
 

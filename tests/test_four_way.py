@@ -48,7 +48,8 @@ def test_decisions_include_postop_days_only_with_surgery():
 
 
 @pytest.mark.parametrize("raw, label", [("SUPPORTED", "SUPPORTED"), ("contradicted.", "CONTRADICTED"),
-                                        ("Not addressed", "NOT_ADDRESSED"), ("maybe", "UNPARSEABLE")])
+                                        ("Not addressed", "NOT_ADDRESSED"), ("maybe", "UNPARSEABLE"),
+                                        ("UNSUPPORTED", "UNPARSEABLE"), ("Unsupported, so CONTRADICTED", "CONTRADICTED")])
 def test_parse_label(raw, label):
     assert F.parse_label(raw) == label
 
@@ -64,6 +65,11 @@ def test_faithfulness_scoring_and_summary():
     assert res[1]["faithfulness"] is None                                  # no decision: not counted as 1.0
     assert summ["n_plans_scored"] == 1 and summ["n_plans_without_decisions"] == 1
     assert summ["label_counts"]["SUPPORTED"] == 2
+
+
+def test_calibration_probes_use_the_same_decision_wording_as_real_plans():
+    assert {decision for _, _, decision, _ in F.CALIBRATION} <= set(F.DECISION_TEXT.values()) | {
+        "give no antibiotics after surgery", "give 5 day(s) of antibiotics after surgery"}
 
 
 def test_calibration_rejects_a_yes_judge_and_accepts_a_correct_one():
