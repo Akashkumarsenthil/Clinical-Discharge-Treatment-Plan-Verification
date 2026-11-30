@@ -1,0 +1,67 @@
+{
+ "accuracy": 1.0,
+ "per_label": {
+  "SUPPORTED": "4/4",
+  "CONTRADICTED": "3/3",
+  "NOT_ADDRESSED": "2/2"
+ },
+ "min_accuracy": 0.8889,
+ "passed": true,
+ "probes": [
+  {
+   "rule": "R-APP-001",
+   "decision": "give a single antibiotic dose before surgery as prophylaxis",
+   "expected": "SUPPORTED",
+   "got": "SUPPORTED"
+  },
+  {
+   "rule": "R-APP-002",
+   "decision": "give no antibiotics after surgery",
+   "expected": "SUPPORTED",
+   "got": "SUPPORTED"
+  },
+  {
+   "rule": "R-DIV-002",
+   "decision": "plan a colonoscopy after recovery",
+   "expected": "SUPPORTED",
+   "got": "SUPPORTED"
+  },
+  {
+   "rule": "R-PAN-003",
+   "decision": "remove the gallbladder (cholecystectomy) before discharge",
+   "expected": "SUPPORTED",
+   "got": "SUPPORTED"
+  },
+  {
+   "rule": "R-APP-002",
+   "decision": "give 5 day(s) of antibiotics after surgery",
+   "expected": "CONTRADICTED",
+   "got": "CONTRADICTED"
+  },
+  {
+   "rule": "R-PAN-001",
+   "decision": "give an antibiotic treatment course as routine prophylaxis",
+   "expected": "CONTRADICTED",
+   "got": "CONTRADICTED"
+  },
+  {
+   "rule": "R-PAN-005",
+   "decision": "give parenteral (intravenous) nutrition",
+   "expected": "CONTRADICTED",
+   "got": "CONTRADICTED"
+  },
+  {
+   "rule": "R-APP-001",
+   "decision": "perform ERCP (endoscopic retrograde cholangiopancreatography)",
+   "expected": "NOT_ADDRESSED",
+   "got": "NOT_ADDRESSED"
+  },
+  {
+   "rule": "R-DIV-002",
+   "decision": "give parenteral (intravenous) nutrition",
+   "expected": "NOT_ADDRESSED",
+   "got": "NOT_ADDRESSED"
+  }
+ ],
+ "judge": "gemma4:31b"
+}

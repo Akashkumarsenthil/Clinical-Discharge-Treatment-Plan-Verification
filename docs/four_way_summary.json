@@ -1,0 +1,419 @@
+{
+ "n_cases": 460,
+ "rows": [
+  {
+   "model": "Qwen3.5-9B",
+   "variant": "base",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.9217,
+   "diagnosis_accuracy_ci": [
+    0.8936,
+    0.9429
+   ],
+   "macro_f1": 0.8925,
+   "checked_acceptance": 0.0655,
+   "checked_acceptance_ci": [
+    0.0436,
+    0.0971
+   ],
+   "joint_success": 0.0587,
+   "status": {
+    "valid": 32,
+    "insufficient_information": 198,
+    "violated": 230
+   },
+   "violations_by_rule": {
+    "R-GEN-001": 131,
+    "R-APP-001": 82,
+    "R-APP-003": 37,
+    "R-DIV-002": 17,
+    "R-APP-002": 2
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 2.797,
+    "min": 1,
+    "max": 5,
+    "per_criterion": {
+     "coherence": 2.565,
+     "relevance": 3.5,
+     "fluency": 3.253,
+     "groundedness": 1.867
+    },
+    "judge": "gemma4:31b"
+   }
+  },
+  {
+   "model": "Qwen3.5-9B",
+   "variant": "rag",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.937,
+   "diagnosis_accuracy_ci": [
+    0.9109,
+    0.9557
+   ],
+   "macro_f1": 0.9103,
+   "checked_acceptance": 0.0655,
+   "checked_acceptance_ci": [
+    0.0436,
+    0.0971
+   ],
+   "joint_success": 0.0609,
+   "status": {
+    "valid": 32,
+    "insufficient_information": 209,
+    "violated": 219
+   },
+   "violations_by_rule": {
+    "R-GEN-001": 126,
+    "R-APP-001": 71,
+    "R-APP-003": 40,
+    "R-DIV-002": 20,
+    "R-APP-002": 3
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 2.759,
+    "min": 1,
+    "max": 5,
+    "per_criterion": {
+     "coherence": 2.526,
+     "relevance": 3.478,
+     "fluency": 3.23,
+     "groundedness": 1.8
+    },
+    "judge": "gemma4:31b"
+   },
+   "faithfulness": {
+    "n_plans": 460,
+    "n_plans_scored": 453,
+    "n_plans_without_decisions": 7,
+    "faithfulness_mean": 0.0215,
+    "contradiction_mean": 0.0254,
+    "label_counts": {
+     "SUPPORTED": 16,
+     "CONTRADICTED": 22,
+     "NOT_ADDRESSED": 1132,
+     "UNPARSEABLE": 0
+    },
+    "judge": "gemma4:31b",
+    "judge_calibration_passed": true,
+    "judge_calibration_accuracy": 1.0
+   }
+  },
+  {
+   "model": "Llama-3.1-8B-Instruct",
+   "variant": "base",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.75,
+   "diagnosis_accuracy_ci": [
+    0.7085,
+    0.7874
+   ],
+   "macro_f1": 0.7248,
+   "checked_acceptance": 0.0536,
+   "checked_acceptance_ci": [
+    0.0342,
+    0.0831
+   ],
+   "joint_success": 0.0609,
+   "status": {
+    "insufficient_information": 202,
+    "violated": 213,
+    "valid": 45
+   },
+   "violations_by_rule": {
+    "R-APP-001": 128,
+    "R-GEN-001": 85,
+    "R-APP-003": 2
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 2.217,
+    "min": 1,
+    "max": 5,
+    "per_criterion": {
+     "coherence": 2.054,
+     "relevance": 2.865,
+     "fluency": 2.476,
+     "groundedness": 1.472
+    },
+    "judge": "gemma4:31b"
+   }
+  },
+  {
+   "model": "Llama-3.1-8B-Instruct",
+   "variant": "rag",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.7978,
+   "diagnosis_accuracy_ci": [
+    0.7587,
+    0.832
+   ],
+   "macro_f1": 0.7632,
+   "checked_acceptance": 0.0476,
+   "checked_acceptance_ci": [
+    0.0295,
+    0.0759
+   ],
+   "joint_success": 0.0696,
+   "status": {
+    "insufficient_information": 181,
+    "violated": 236,
+    "valid": 43
+   },
+   "violations_by_rule": {
+    "R-APP-001": 146,
+    "R-GEN-001": 89,
+    "R-APP-002": 2,
+    "R-DIV-002": 1,
+    "R-APP-003": 1
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 2.25,
+    "min": 1,
+    "max": 5,
+    "per_criterion": {
+     "coherence": 2.093,
+     "relevance": 2.946,
+     "fluency": 2.528,
+     "groundedness": 1.433
+    },
+    "judge": "gemma4:31b"
+   },
+   "faithfulness": {
+    "n_plans": 460,
+    "n_plans_scored": 460,
+    "n_plans_without_decisions": 0,
+    "faithfulness_mean": 0.0279,
+    "contradiction_mean": 0.0437,
+    "label_counts": {
+     "SUPPORTED": 39,
+     "CONTRADICTED": 58,
+     "NOT_ADDRESSED": 1442,
+     "UNPARSEABLE": 0
+    },
+    "judge": "gemma4:31b",
+    "judge_calibration_passed": true,
+    "judge_calibration_accuracy": 1.0
+   }
+  },
+  {
+   "model": "granite-4.2-8b",
+   "variant": "base",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.8087,
+   "diagnosis_accuracy_ci": [
+    0.7703,
+    0.842
+   ],
+   "macro_f1": 0.7488,
+   "checked_acceptance": 0.0298,
+   "checked_acceptance_ci": [
+    0.0162,
+    0.0539
+   ],
+   "joint_success": 0.0261,
+   "status": {
+    "insufficient_information": 101,
+    "violated": 340,
+    "valid": 19
+   },
+   "violations_by_rule": {
+    "R-GEN-001": 164,
+    "R-APP-001": 161,
+    "R-DIV-002": 14,
+    "R-APP-002": 6,
+    "R-PAN-002": 1
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 2.829,
+    "min": 1,
+    "max": 5,
+    "per_criterion": {
+     "coherence": 2.638,
+     "relevance": 3.5,
+     "fluency": 3.33,
+     "groundedness": 1.843
+    },
+    "judge": "gemma4:31b"
+   }
+  },
+  {
+   "model": "granite-4.2-8b",
+   "variant": "rag",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.787,
+   "diagnosis_accuracy_ci": [
+    0.7472,
+    0.8219
+   ],
+   "macro_f1": 0.7241,
+   "checked_acceptance": 0.0119,
+   "checked_acceptance_ci": [
+    0.0046,
+    0.0302
+   ],
+   "joint_success": 0.0152,
+   "status": {
+    "insufficient_information": 65,
+    "violated": 386,
+    "valid": 9
+   },
+   "violations_by_rule": {
+    "R-APP-001": 194,
+    "R-GEN-001": 176,
+    "R-DIV-002": 15,
+    "R-APP-002": 7,
+    "R-PAN-002": 1
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 2.833,
+    "min": 1,
+    "max": 5,
+    "per_criterion": {
+     "coherence": 2.612,
+     "relevance": 3.504,
+     "fluency": 3.296,
+     "groundedness": 1.913
+    },
+    "judge": "gemma4:31b"
+   },
+   "faithfulness": {
+    "n_plans": 460,
+    "n_plans_scored": 457,
+    "n_plans_without_decisions": 3,
+    "faithfulness_mean": 0.0277,
+    "contradiction_mean": 0.0235,
+    "label_counts": {
+     "SUPPORTED": 23,
+     "CONTRADICTED": 20,
+     "NOT_ADDRESSED": 1080,
+     "UNPARSEABLE": 0
+    },
+    "judge": "gemma4:31b",
+    "judge_calibration_passed": true,
+    "judge_calibration_accuracy": 1.0
+   }
+  },
+  {
+   "model": "Ministral-3-8B-Instruct-2512-BF16",
+   "variant": "base",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.8957,
+   "diagnosis_accuracy_ci": [
+    0.8644,
+    0.9204
+   ],
+   "macro_f1": 0.869,
+   "checked_acceptance": 0.1488,
+   "checked_acceptance_ci": [
+    0.1147,
+    0.1908
+   ],
+   "joint_success": 0.1196,
+   "status": {
+    "insufficient_information": 259,
+    "violated": 143,
+    "valid": 58
+   },
+   "violations_by_rule": {
+    "R-GEN-001": 119,
+    "R-APP-003": 27,
+    "R-DIV-002": 14,
+    "R-APP-001": 6,
+    "R-APP-002": 4
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 3.003,
+    "min": 1,
+    "max": 5,
+    "per_criterion": {
+     "coherence": 2.843,
+     "relevance": 3.597,
+     "fluency": 3.496,
+     "groundedness": 2.083
+    },
+    "judge": "gemma4:31b"
+   }
+  },
+  {
+   "model": "Ministral-3-8B-Instruct-2512-BF16",
+   "variant": "rag",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.8826,
+   "diagnosis_accuracy_ci": [
+    0.85,
+    0.9089
+   ],
+   "macro_f1": 0.8522,
+   "checked_acceptance": 0.119,
+   "checked_acceptance_ci": [
+    0.0887,
+    0.1581
+   ],
+   "joint_success": 0.1,
+   "status": {
+    "insufficient_information": 259,
+    "violated": 147,
+    "valid": 54
+   },
+   "violations_by_rule": {
+    "R-GEN-001": 114,
+    "R-APP-003": 26,
+    "R-APP-001": 18,
+    "R-DIV-002": 12,
+    "R-APP-002": 3
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 2.918,
+    "min": 1,
+    "max": 5,
+    "per_criterion": {
+     "coherence": 2.78,
+     "relevance": 3.464,
+     "fluency": 3.418,
+     "groundedness": 2.009
+    },
+    "judge": "gemma4:31b"
+   },
+   "faithfulness": {
+    "n_plans": 460,
+    "n_plans_scored": 460,
+    "n_plans_without_decisions": 0,
+    "faithfulness_mean": 0.0232,
+    "contradiction_mean": 0.0319,
+    "label_counts": {
+     "SUPPORTED": 21,
+     "CONTRADICTED": 28,
+     "NOT_ADDRESSED": 1134,
+     "UNPARSEABLE": 0
+    },
+    "judge": "gemma4:31b",
+    "judge_calibration_passed": true,
+    "judge_calibration_accuracy": 1.0
+   }
+  }
+ ]
+}
