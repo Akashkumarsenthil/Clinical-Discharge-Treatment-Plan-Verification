@@ -108,6 +108,8 @@ def _call_ollama_once(prompt: str, model: str, timeout: int) -> str:
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
         "stream": False,
+        # Reasoning judges (gemma4) otherwise spend the 4-token budget thinking and return no score.
+        "think": False,
         "options": {"temperature": 0, "num_predict": 4},
     }).encode()
     req = urllib.request.Request(
