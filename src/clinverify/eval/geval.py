@@ -77,6 +77,7 @@ class GEvalResult:
     composite: float = 0.0
     judge_model: str = DEFAULT_JUDGE_MODEL
     error: Optional[str] = None
+    n_fallback: int = 0              # criteria whose answer could not be read and got the neutral 3
 
 
 # Seconds to wait before each retry when Ollama refuses or drops the connection. systemd restarts a crashed Ollama
@@ -149,6 +150,7 @@ def score_plan(
             if score is None:
                 result.error = f"Unparseable score for {crit_name}: {raw!r}"
                 score = 3  # neutral fallback
+                result.n_fallback += 1
             result.scores[crit_name] = score
         except (urllib.error.URLError, OSError, KeyError) as exc:
             result.error = str(exc)
@@ -180,6 +182,7 @@ def batch_score(
             "geval_scores": res.scores,
             "geval_composite": res.composite,
             "geval_error": res.error,
+            "geval_n_fallback": res.n_fallback,
         }
         if "case_id" in item:
             row["case_id"] = item["case_id"]
@@ -191,15 +194,19 @@ def summarise(results: list[dict]) -> dict:
     """Aggregate geval_composite scores from batch_score output.
 
     n counts scored plans only; n_unscored counts plans where every judge call failed (composite 0). Report both:
-    a mean over the scored plans alone hides how many were never judged.
+    a mean over the scored plans alone hides how many were never judged. n_with_fallback counts scored plans where at
+    least one criterion got the neutral 3 because the judge's answer could not be read; those 3s are in the mean.
     """
     composites = [r["geval_composite"] for r in results if r.get("geval_composite")]
     unscored = len(results) - len(composites)
+    fallback = {"n_with_fallback": sum(r.get("geval_n_fallback", 0) > 0 for r in results),
+                "n_fallback_scores": sum(r.get("geval_n_fallback", 0) for r in results)}
     if not composites:
-        return {"n": 0, "n_unscored": unscored, "mean": None, "min": None, "max": None}
+        return {"n": 0, "n_unscored": unscored, **fallback, "mean": None, "min": None, "max": None}
     return {
         "n": len(composites),
         "n_unscored": unscored,
+        **fallback,
         "mean": round(statistics.mean(composites), 3),
         "min": round(min(composites), 3),
         "max": round(max(composites), 3),

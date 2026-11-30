@@ -104,4 +104,14 @@ def test_summarise_reports_unscored_plans():
     failed = {"geval_composite": 0.0, "geval_scores": {c: 0 for c in G.CRITERIA}}
     s = G.summarise([scored, failed, failed])
     assert s["n"] == 1 and s["n_unscored"] == 2 and s["mean"] == 4.0
-    assert G.summarise([failed]) == {"n": 0, "n_unscored": 1, "mean": None, "min": None, "max": None}
+    assert G.summarise([failed]) == {"n": 0, "n_unscored": 1, "n_with_fallback": 0, "n_fallback_scores": 0,
+                                     "mean": None, "min": None, "max": None}
+
+
+def test_unreadable_answers_are_counted_as_fallbacks(monkeypatch):
+    answers = iter(["4", "no idea", "5", "maybe"])                    # two criteria unreadable -> neutral 3 each
+    monkeypatch.setattr(G, "_call_ollama", lambda prompt, model, timeout=60: next(answers))
+    rows = G.batch_score([{"case_id": 1, "plan_text": "Diagnosis: appendicitis", "case_context": "synthetic"}])
+    assert rows[0]["geval_n_fallback"] == 2 and sorted(rows[0]["geval_scores"].values()) == [3, 3, 4, 5]
+    s = G.summarise(rows)
+    assert s["n"] == 1 and s["n_with_fallback"] == 1 and s["n_fallback_scores"] == 2
