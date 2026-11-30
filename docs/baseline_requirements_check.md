@@ -64,5 +64,5 @@ not "reproduced".
 3. **Seed spread** (team decision, then about 2 × 17 min on the GPU): choose a temperature > 0 (or keep 0 and report
    that the spread is zero by construction), record it in the freeze checklist, run seeds 299 and 300 on validation,
    combine with `clinverify.eval.seed_summary.summarize_seed_runs`.
-4. **Paired test** Model A vs Model E (and later Model C) on the same 336 cases from the per-case run files.
+4. **Paired test** Model A vs Model E (and later Model C) on the same 336 cases from the per-case run files. The tool is ready: `python scripts/paired_test.py --a <Model A run>.json --b <Model E run>.json --outcome checked_acceptance --cohort validation` (exact McNemar, `src/clinverify/eval/paired.py`). Model E's per-case results must be saved as a scorer run file first; the notebook currently keeps only the summary.
 5. **Ask the instructor** whether prompted Model A meets the "first trained model" item, or run the adapter package.
