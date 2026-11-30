@@ -259,14 +259,24 @@ def judge(a) -> None:
             if not path.exists():
                 continue
             plans = A.load_plans(path)[: a.limit or None]
-            if "geval" in a.metrics:
+
+            def done(metric: str) -> bool:
+                """Resume: skip a metric already judged by this judge on the same number of plans."""
+                f = OUT / model / f"{variant}.{metric}.summary.json"
+                if not f.exists():
+                    return False
+                s = json.loads(f.read_text())
+                n = s.get("n_plans", (s.get("n") or 0) + (s.get("n_unscored") or 0))
+                return s.get("judge") == a.judge_model and n == len(plans)
+
+            if "geval" in a.metrics and not done("geval"):
                 import os
                 os.environ["OLLAMA_HOST"] = host
                 res = G.batch_score([{"case_id": p["case_id"], "plan_text": plan_text(p),
                                       "case_context": w["inputs"][p["case_id"]]} for p in plans], judge_model=a.judge_model)
                 write_json(OUT / model / f"{variant}.geval.json", res)              # no case_context saved
                 write_json(OUT / model / f"{variant}.geval.summary.json", {**G.summarise(res), "judge": a.judge_model})
-            if "faithfulness" in a.metrics and variant in ("rag", "rag_ft"):
+            if "faithfulness" in a.metrics and variant in ("rag", "rag_ft") and not done("faithfulness"):
                 res, summ = F.score_plans(plans, w["guidance"], call)
                 write_json(OUT / model / f"{variant}.faithfulness.json", res)
                 write_json(OUT / model / f"{variant}.faithfulness.summary.json",
