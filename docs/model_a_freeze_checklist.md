@@ -1,6 +1,6 @@
 # Model A freeze checklist (before the formal test)
 
-**Status:** not signed off. Nothing here is ticked. Each line needs a named person and a date from the team.
+**Status:** not signed off for generation. The eligibility freeze is recorded below; other decisions and sign-offs remain open. Each completed item needs a named person and date.
 
 The test split (100 cases, 73 covered) stays untouched until every box below is ticked. Seeds are 298, 299 and 300. See [metrics.md](metrics.md) and [evaluation_protocol.json](evaluation_protocol.json).
 
@@ -17,7 +17,7 @@ The test split (100 cases, 73 covered) stays untouched until every box below is 
 
 ## Before any test generation
 
-- [ ] Eligibility manifest frozen and its hash recorded ([eligibility_review_guide.md](eligibility_review_guide.md)).
+- [x] Eligibility manifest frozen privately; **ST**, review date **2026-11-11**, **E = 69/73**. Canonical SHA-256: `bee0634f1ada62c281b6edff9d3296a26d9562c4c82b210fa89ac294d810e396`. Original sheet and manifest remain private and unchanged under the reporting agreement dated **2026-11-30**. See [metrics.md](metrics.md#open-items) and [eligibility_freeze_report.md](eligibility_freeze_report.md) for the post-freeze deviations and anonymous exclusion categories. This tick records the freeze, not clinical/protocol approval of the exclusions.
 - [ ] Second rule reviewer finished ([rule_second_review.md](rule_second_review.md)), or the report says it is pending.
 - [ ] This checklist committed, so the settings are fixed in git history before the run.
 - [ ] Clean working tree on the machine that runs generation. The runner records `working_tree_dirty`, and the seed summary refuses a dirty run.

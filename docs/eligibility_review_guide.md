@@ -1,6 +1,6 @@
 # Eligibility review of the 73 covered test cases
 
-**Status:** reviewer named: **Shruthi (ST)**, who has taken the review (procedure in PR #18, below). Akash (AS, wrote Model A) and SS (rule author) cannot be the reviewer. The sheet in this repository is still blank and completion is not claimed. The assistant must not fill it.
+**Status:** **Shruthi (ST)** completed the 73-case review on **2026-11-11**; E = **69/73**. The original completed sheet and frozen manifest remain private and unchanged. The repository sheet remains a blank template. See [eligibility_freeze_report.md](eligibility_freeze_report.md) for the recorded hash, counts, anonymous reporting categories and post-freeze deviations. Akash (AS, Model A author) and SS (rule author) are not the eligibility reviewers. The assistant must not fill eligibility decisions.
 
 This is step 1 in [adjudication_labels.md](adjudication_labels.md) and a hard requirement in [metrics.md](metrics.md). It has to be finished and frozen **before** Model A generates any test plan.
 
@@ -91,3 +91,7 @@ Team disclosure: 14 of the 400 earlier Llama 3.1 8B Hager baseline cases fall wi
 Shruthi must not see these baseline outputs, any new Model A test output or any verifier verdict for the 73 cases before the manifest hash is recorded. Blindness is about what the reviewer has seen, not the model that produced an output.
 
 Report E out of 73, the reason for each exclusion, the number of exclusions whose reasons begin `uncertain:`, and the number of correction events of each type. E is not substituted for the fixed 73-case denominator. Record any accidental exposure and any post-freeze problem as a deviation.
+
+## Reporting exception agreed 2026-11-30 for ST's frozen review
+
+The general commit-the-manifest steps above are superseded for this frozen review only: preserve the original completed sheet and manifest privately without rewording, changed decisions or rebuilding. Their case-specific exclusion reasons must not be sent or committed. Publish the existing manifest hash, date, reviewer ST, E/73, uncertain count and correction counts, plus one anonymous general category per exclusion and a separate pathology-count table. Categories are post-freeze reporting labels only, not corrected reasons. Report any rationale that does not establish record sufficiency as a methodological concern rather than forcing a justification. Keep the header-only corrections log tracked. Document the post-freeze privacy deviation and any exposure; see [eligibility_freeze_report.md](eligibility_freeze_report.md). Akash's review checks wording and provenance, not clinical sufficiency. Other test-generation guards still apply.
