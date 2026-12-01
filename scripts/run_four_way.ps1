@@ -33,7 +33,7 @@ $Repo = Split-Path -Parent $PSScriptRoot
 # Keep Windows awake while this script runs (ES_CONTINUOUS | ES_SYSTEM_REQUIRED); no admin rights needed. A long
 # unattended run otherwise stops when the PC sleeps. Released automatically when the script's process ends.
 Add-Type -Namespace Win32 -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);'
-[Win32.Power]::SetThreadExecutionState([uint32]"0x80000001") | Out-Null
+[Win32.Power]::SetThreadExecutionState([uint32]"0x80000003") | Out-Null   # + ES_DISPLAY_REQUIRED: no Modern Standby
 Set-Location $Repo
 $Tag = if ($Synthetic) { "fourway-synth" } elseif ($Structured) { "fourway-structured" } else { "fourway" }
 if ($Limit -gt 0) { $Tag += "-limit$Limit" }                          # smoke runs never share files with full runs
@@ -69,11 +69,31 @@ if ($Limit -gt 0) { $OutDir += "_limit$Limit" }
 if ($Structured) { $Split = @("--structured-dir", "/data/mimic") }  # StructuredDir is mounted at /data/mimic
 $Lim = @(); if ($Limit -gt 0) { $Lim = @("--limit", "$Limit") }
 
+function Restore-Docker {
+    # Docker Desktop's WSL engine died twice during long runs (2026-11-29). Restart the app when the engine is down.
+    docker info *> $null
+    if (-not $LASTEXITCODE) { return }
+    Write-Host "Docker engine down at $(Get-Date -Format HH:mm); restarting Docker Desktop"
+    Get-Process "Docker Desktop", "com.docker.backend" -ErrorAction SilentlyContinue | Stop-Process -Force
+    Start-Sleep 5
+    Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"
+    for ($i = 0; $i -lt 60; $i++) { Start-Sleep 5; docker info *> $null; if (-not $LASTEXITCODE) { break } }
+    docker start clinverify-ollama *> $null; Start-Sleep 10
+}
 function Invoke-FourWay([string[]] $StepArgs) {
-    docker run --rm -v "${Repo}:/work" -v "${MimicDir}:/data/mimic:ro" -e MIMIC_DIR=/data/mimic -v "${WorkDir}:/fw" `
-        -v "${ModelsDir}:/models:ro" -v "${AdapterRoot}:/adapters:ro" --add-host host.docker.internal:host-gateway `
-        clinverify-py python -u scripts/four_way.py @StepArgs --out $OutDir
-    if ($LASTEXITCODE) { throw "four_way.py $($StepArgs -join ' ') failed (exit $LASTEXITCODE)" }
+    # Every step is resumable, so a step that died with the Docker engine is simply run again.
+    for ($try = 1; $try -le 4; $try++) {
+        Restore-Docker
+        docker run --rm -v "${Repo}:/work" -v "${MimicDir}:/data/mimic:ro" -e MIMIC_DIR=/data/mimic -v "${WorkDir}:/fw" `
+            -v "${ModelsDir}:/models:ro" -v "${AdapterRoot}:/adapters:ro" --add-host host.docker.internal:host-gateway `
+            clinverify-py python -u scripts/four_way.py @StepArgs --out $OutDir
+        $code = $LASTEXITCODE
+        if (-not $code) { return }
+        docker info *> $null
+        if (-not $LASTEXITCODE) { break }                  # engine fine: a real error, do not retry
+        Write-Host "attempt $try lost the Docker engine; retrying"
+    }
+    throw "four_way.py $($StepArgs -join ' ') failed (exit $code)"
 }
 function Stop-OllamaModels { docker exec clinverify-ollama sh -c "ollama ps | tail -n +2 | cut -d' ' -f1 | xargs -r -n1 ollama stop" | Out-Null }
 
