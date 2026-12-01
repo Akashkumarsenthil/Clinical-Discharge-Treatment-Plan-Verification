@@ -40,7 +40,7 @@
   },
   {
    "rule": "R-PAN-001",
-   "decision": "give an antibiotic treatment course as routine prophylaxis",
+   "decision": "give an antibiotic treatment course",
    "expected": "CONTRADICTED",
    "got": "CONTRADICTED"
   },
