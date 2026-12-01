@@ -194,6 +194,7 @@ def score(a) -> None:
                 continue
             plans = A.load_plans(path)
             s = verify_model_plans(plans, w["cases"], catalog, expected_case_ids=ids, supported_diagnoses=supported)
+            write_json(OUT / model / f"{variant}.scored.json", s)   # per-case results for scripts/four_way_paired.py
             pred = {p["case_id"]: p["diagnosis"] for p in plans}
             row = {"model": model, "variant": variant, "n": s["n_plans"], "missing": s["n_missing_outputs"],
                    "diagnosis_accuracy": round(s["diagnosis_accuracy"], 4),
@@ -237,6 +238,24 @@ def judge_conflict(judge_model: str):
     return next((f for f in COMPARED_FAMILIES if f in name), None)
 
 
+def with_fallback_count(row: dict) -> dict:
+    """A G-Eval row with geval_n_fallback. Rows judged before commit 3fb23b5 lack it; their only record of a neutral
+    fallback is the error text, which keeps the last error, so this is a lower bound for rows that also lost a
+    judge call (summaries also report n_with_error so the bound can be checked)."""
+    if "geval_n_fallback" in row:
+        return row
+    return {**row, "geval_n_fallback": int(str(row.get("geval_error") or "").startswith("Unparseable score"))}
+
+
+def resummarise_geval(stem: Path, judge_model: str) -> None:
+    """Recompute a G-Eval summary from its per-plan file with the current summarise() (no re-judging)."""
+    from clinverify.eval import geval as G
+    rows = [with_fallback_count(r) for r in json.loads(stem.with_name(f"{stem.name}.geval.json").read_text())]
+    write_json(stem.with_name(f"{stem.name}.geval.summary.json"),
+               {**G.summarise(rows), "n_with_error": sum(bool(r.get("geval_error")) for r in rows),
+                "judge": judge_model})
+
+
 def judge(a) -> None:
     from clinverify.eval import faithfulness as F
     from clinverify.eval import geval as G
@@ -253,6 +272,8 @@ def judge(a) -> None:
     if not cal["passed"] and not a.allow_uncalibrated_judge:
         raise SystemExit("judge failed the known-answer probes; its faithfulness scores would not be meaningful. "
                          "Use a stronger judge (or --allow-uncalibrated-judge for plumbing tests only).")
+    if a.calibrate_only:
+        return
     for model in a.models:
         for variant in VARIANTS:
             path = OUT / model / f"{variant}.jsonl"
@@ -261,15 +282,18 @@ def judge(a) -> None:
             plans = A.load_plans(path)[: a.limit or None]
 
             def done(metric: str) -> bool:
-                """Resume: skip a metric already judged by this judge on the same number of plans."""
+                """Resume: skip a metric already judged by this judge on the same number of plans, unless --force
+                names it (needed after a change to the judge's prompt or parsing, e.g. commit ee5a46c)."""
                 f = OUT / model / f"{variant}.{metric}.summary.json"
-                if not f.exists():
+                if metric in a.force or not f.exists():
                     return False
                 s = json.loads(f.read_text())
                 n = s.get("n_plans", (s.get("n") or 0) + (s.get("n_unscored") or 0))
                 return s.get("judge") == a.judge_model and n == len(plans)
 
-            if "geval" in a.metrics and not done("geval"):
+            if "geval" in a.metrics and done("geval"):
+                resummarise_geval(OUT / model / variant, a.judge_model)   # adds the fallback count to old summaries
+            elif "geval" in a.metrics:
                 import os
                 os.environ["OLLAMA_HOST"] = host
                 res = G.batch_score([{"case_id": p["case_id"], "plan_text": plan_text(p),
@@ -306,6 +330,9 @@ def main(argv=None) -> int:
     ap.add_argument("--metrics", nargs="+", default=["geval", "faithfulness"], choices=("geval", "faithfulness"))
     ap.add_argument("--allow-uncalibrated-judge", action="store_true",
                     help="score even if the judge fails the known-answer probes (plumbing tests only)")
+    ap.add_argument("--force", nargs="+", default=[], choices=("geval", "faithfulness"),
+                    help="re-judge these metrics even if a summary from the same judge exists")
+    ap.add_argument("--calibrate-only", action="store_true", help="run the judge's known-answer probes and stop")
     ap.add_argument("--out", type=Path, default=OUT, help="results folder (synthetic runs: results/synthetic/four_way)")
     a = ap.parse_args(argv)
     globals()["OUT"] = a.out if a.out.is_absolute() else ROOT / a.out
