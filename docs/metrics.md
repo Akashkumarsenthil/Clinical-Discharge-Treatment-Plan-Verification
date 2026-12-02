@@ -93,11 +93,13 @@ python scripts/verify_model_plans.py --plans model_a_test_plans.json --cohort te
 
 Metadata keys: `model`, `model_digest`, `prompt_sha256`, `seed`, `temperature`, `top_p`, `max_new_tokens`. Never include patient text. Settings must describe the generation that actually happened; the scorer records a declaration, not proof of an external model's execution.
 
+## Open items
+
 | Item | Status |
 |---|---|
 | Metric definitions, denominators, unknown/advisory policy | Revised as protocol v1.1 (commit `84c3ca5`); v1.0 archived; no clinical rules or split changed |
 | Targets and treatment population | Automatic treatment metrics descriptive on all 73 covered cases; 0.85 research goal only on independently adjudicated evaluable plans (unavailable); 0.05 escape on independently labelled covered plans; diagnosis accuracy on all 100 |
-| Independent plan eligibility, adjudication and label scorer | **Scorer + schema done** ([adjudication_labels.md](adjudication_labels.md)); human eligibility/labels still pending |
+| Independent plan eligibility, adjudication and label scorer | **Scorer + schema done**. Eligibility reviewed by **ST**, **2026-11-11**: **E = 69/73**, 4 excluded, all 4 uncertain; transcription/viewer corrections **0/0**. Frozen canonical manifest SHA-256: `bee0634f1ada62c281b6edff9d3296a26d9562c4c82b210fa89ac294d810e396`. Original sheet/manifest retained privately and unchanged; reporting/privacy and rationale-alignment deviations disclosed in [eligibility_freeze_report.md](eligibility_freeze_report.md). Human plan labels remain pending; adjudicated validity and escape rate remain unavailable. |
 | First human rule reviewer | Existing entries preserved in `rule_signoff.md` |
 | Second human rule reviewer | **Pending** ([rule_second_review.md](rule_second_review.md)); cannot be completed by the assistant |
 | Manual case-fact audit | Complete 2026-10-27 (mapping-consistency sample; see [`case_facts_mapping.md`](case_facts_mapping.md)) |
