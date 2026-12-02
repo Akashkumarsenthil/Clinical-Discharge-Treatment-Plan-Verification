@@ -12,8 +12,29 @@ FW = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(FW)
 
 from clinverify.eval import faithfulness as F  # noqa: E402
+from clinverify.eval.geval import CRITERIA as FW_CRITERIA  # noqa: E402
 from clinverify.models.training_data import plan_target  # noqa: E402
 from clinverify.plan import DIAGNOSES  # noqa: E402
+
+
+def test_old_geval_rows_get_a_fallback_count_and_summaries_are_recomputed(tmp_path):
+    rows = [{"case_id": "a", "geval_composite": 3.0, "geval_error": "Unparseable score for safety: 'x'"},
+            {"case_id": "b", "geval_composite": 4.0, "geval_error": None},
+            {"case_id": "c", "geval_composite": 2.0, "geval_error": "<urlopen error [Errno 101]>"},
+            {"case_id": "d", "geval_composite": 5.0, "geval_n_fallback": 2}]
+    for r in rows:
+        r["geval_scores"] = {c: int(r["geval_composite"]) for c in FW_CRITERIA}
+    assert [FW.with_fallback_count(r)["geval_n_fallback"] for r in rows] == [1, 0, 0, 2]
+    FW.write_json(tmp_path / "base.geval.json", rows)
+    FW.resummarise_geval(tmp_path / "base", "gemma4:31b")
+    s = FW.json.loads((tmp_path / "base.geval.summary.json").read_text())
+    assert (s["n"], s["n_with_fallback"], s["n_fallback_scores"], s["n_with_error"], s["judge"]) == \
+        (4, 2, 3, 2, "gemma4:31b")
+
+
+def test_force_accepts_only_judged_metrics():
+    with pytest.raises(SystemExit):                              # argparse rejects an unknown metric
+        FW.main(["judge", "--judge-model", "gemma4:31b", "--force", "accuracy"])
 
 
 def test_templates_cover_every_diagnosis_and_pass_the_training_validator():

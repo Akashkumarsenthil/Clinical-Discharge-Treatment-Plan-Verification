@@ -1,6 +1,9 @@
 # DRAFT for team sign-off: fine-tuning targets (diagnosis + guideline template plan)
 
-**Status:** draft, not approved. `scripts/prepare_model_a_training.py --task treatment_plan` refuses targets without a
+**Status:** approved by Rajesh Paruchuri on 2026-11-30 (see Sign-off). Training uses only the 1,840 train cases; the
+460 validation cases give a validation loss only (no checkpoint selection).
+
+Original note: `scripts/prepare_model_a_training.py --task treatment_plan` refuses targets without a
 named approver, a `human_reviewed` (or `human_authored`) source and the SHA-256 of the target file. Nothing below is
 pre-approved; a team member must review it and fill `configs/training_decision.treatment_plan.example.json` privately.
 
@@ -36,10 +39,11 @@ is the reference diagnosis plus one fixed guideline plan per diagnosis.
 
 | Field | Value |
 |---|---|
-| Reviewer (named team member) | |
-| Date | |
-| Changes to the templates | |
-| Decision reference (Linear issue) | |
+| Reviewer (named team member) | Rajesh Paruchuri |
+| Date | 2026-11-30 |
+| Changes to the templates | None. Cholecystitis kept as cholecystectomy_during_admission + antibiotics, 0 post-op days |
+| Decision reference | Reviewed and approved in a working session on 2026-11-30; the limitations above are accepted and must be disclosed in the report. Sneha/Ritika review via the PR |
+| Target file SHA-256 | `8595a28826e72bba71cee12cef8cadb41c6c0b48a1994546bfc31627ad703c97` (2,300 rows: 1,840 train + 460 validation, no test) |
 
 After sign-off: generate the private target file (all train + validation IDs, no test IDs) from Ext-CDM's
 `pathology_ids.json`, record its SHA-256 in the private decision JSON, and run the preparer.

@@ -273,8 +273,33 @@ def run(args, root: Path) -> dict:
              dataloader_pin_memory=False, seed=args.seed, data_seed=args.seed,
              bf16=precision == torch.bfloat16, fp16=precision == torch.float16,
              use_cpu=args.cpu_smoke, optim="adamw_torch", remove_unused_columns=False, label_names=["labels"])
-    trainer = Trainer(model=model, args=ta, train_dataset=encoded["train"], eval_dataset=encoded["val"],
-                      data_collator=CompletionCollator(tokenizer.pad_token_id), callbacks=[timing])
+    class CompletionLossTrainer(Trainer):
+        """Same loss as the default causal-LM loss, but vocabulary logits only for the completion positions.
+
+        Prompt labels are -100, so their logits never enter the loss. Computing them anyway costs
+        positions x vocabulary floats: for Qwen3.5 (248k vocabulary) and 2-4k-token records that is many GB, which
+        overflowed the 24 GB card into system memory (11 GB spilled, training stalled; 2026-11-30). With batch size 1
+        the completion is the sequence tail, so logits_to_keep covers exactly the predicting positions.
+        """
+
+        def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+            labels = inputs["labels"]
+            if labels.shape[0] != 1:
+                return super().compute_loss(model, inputs, return_outputs=return_outputs,
+                                            num_items_in_batch=num_items_in_batch)
+            first = int((labels[0] != -100).nonzero()[0])              # first completion token
+            keep = labels.shape[1] - first + 1                          # positions first-1 .. end
+            out = model(input_ids=inputs["input_ids"], attention_mask=inputs["attention_mask"], logits_to_keep=keep)
+            logits = out.logits[:, :-1].float()                         # position t predicts token t+1
+            target = labels[:, first:]
+            loss = torch.nn.functional.cross_entropy(logits.reshape(-1, logits.size(-1)), target.reshape(-1),
+                                                     ignore_index=-100, reduction="sum")
+            loss = loss / (num_items_in_batch if num_items_in_batch is not None else (target != -100).sum())
+            return (loss, out) if return_outputs else loss
+
+    ta.prediction_loss_only = True
+    trainer = CompletionLossTrainer(model=model, args=ta, train_dataset=encoded["train"], eval_dataset=encoded["val"],
+                                    data_collator=CompletionCollator(tokenizer.pad_token_id), callbacks=[timing])
     started = time.perf_counter()
     try:
         trained = trainer.train()

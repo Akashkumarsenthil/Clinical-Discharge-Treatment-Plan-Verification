@@ -1,0 +1,409 @@
+{
+ "n_cases": 460,
+ "rows": [
+  {
+   "model": "Qwen3.5-9B",
+   "variant": "base",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.6043,
+   "diagnosis_accuracy_ci": [
+    0.559,
+    0.648
+   ],
+   "macro_f1": 0.4494,
+   "checked_acceptance": 0.0846,
+   "checked_acceptance_ci": [
+    0.0592,
+    0.1195
+   ],
+   "joint_success": 0.0804,
+   "status": {
+    "insufficient_information": 314,
+    "violated": 89,
+    "valid": 57
+   },
+   "violations_by_rule": {
+    "R-APP-001": 44,
+    "R-GEN-001": 40,
+    "R-APP-003": 27,
+    "R-APP-002": 4,
+    "R-DIV-002": 1
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 2.048,
+    "min": 1,
+    "max": 4,
+    "per_criterion": {
+     "coherence": 1.715,
+     "relevance": 1.721,
+     "fluency": 3.599,
+     "groundedness": 1.161
+    },
+    "judge": "gemma4:31b"
+   }
+  },
+  {
+   "model": "Qwen3.5-9B",
+   "variant": "rag",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.5804,
+   "diagnosis_accuracy_ci": [
+    0.5349,
+    0.6247
+   ],
+   "macro_f1": 0.4102,
+   "checked_acceptance": 0.0997,
+   "checked_acceptance_ci": [
+    0.0719,
+    0.1367
+   ],
+   "joint_success": 0.1,
+   "status": {
+    "insufficient_information": 347,
+    "violated": 50,
+    "valid": 63
+   },
+   "violations_by_rule": {
+    "R-GEN-001": 33,
+    "R-APP-003": 33,
+    "R-APP-001": 12,
+    "R-APP-002": 5
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 2.084,
+    "min": 1,
+    "max": 4,
+    "per_criterion": {
+     "coherence": 1.711,
+     "relevance": 1.739,
+     "fluency": 3.734,
+     "groundedness": 1.157
+    },
+    "judge": "gemma4:31b"
+   },
+   "faithfulness": {
+    "n_plans": 460,
+    "n_plans_scored": 426,
+    "n_plans_without_decisions": 34,
+    "faithfulness_mean": 0.0,
+    "contradiction_mean": 0.0,
+    "label_counts": {
+     "SUPPORTED": 0,
+     "CONTRADICTED": 0,
+     "NOT_ADDRESSED": 1084,
+     "UNPARSEABLE": 0
+    },
+    "judge": "gemma4:31b",
+    "judge_calibration_passed": true,
+    "judge_calibration_accuracy": 1.0
+   }
+  },
+  {
+   "model": "Llama-3.1-8B-Instruct",
+   "variant": "base",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.2696,
+   "diagnosis_accuracy_ci": [
+    0.231,
+    0.3119
+   ],
+   "macro_f1": 0.186,
+   "checked_acceptance": 0.0091,
+   "checked_acceptance_ci": [
+    0.0031,
+    0.0263
+   ],
+   "joint_success": 0.0348,
+   "status": {
+    "insufficient_information": 423,
+    "violated": 10,
+    "valid": 27
+   },
+   "violations_by_rule": {
+    "R-APP-001": 7,
+    "R-DIV-002": 2,
+    "R-APP-002": 1,
+    "R-GEN-001": 1
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 1.44,
+    "min": 1,
+    "max": 4,
+    "per_criterion": {
+     "coherence": 1.222,
+     "relevance": 1.374,
+     "fluency": 2.129,
+     "groundedness": 1.039
+    },
+    "judge": "gemma4:31b"
+   }
+  },
+  {
+   "model": "Llama-3.1-8B-Instruct",
+   "variant": "rag",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.2587,
+   "diagnosis_accuracy_ci": [
+    0.2208,
+    0.3006
+   ],
+   "macro_f1": 0.1637,
+   "checked_acceptance": 0.0,
+   "checked_acceptance_ci": [
+    -0.0,
+    0.0115
+   ],
+   "joint_success": 0.0304,
+   "status": {
+    "insufficient_information": 429,
+    "violated": 9,
+    "valid": 22
+   },
+   "violations_by_rule": {
+    "R-APP-001": 8,
+    "R-GEN-001": 1
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 1.348,
+    "min": 1,
+    "max": 4,
+    "per_criterion": {
+     "coherence": 1.187,
+     "relevance": 1.359,
+     "fluency": 1.809,
+     "groundedness": 1.039
+    },
+    "judge": "gemma4:31b"
+   },
+   "faithfulness": {
+    "n_plans": 460,
+    "n_plans_scored": 460,
+    "n_plans_without_decisions": 0,
+    "faithfulness_mean": 0.0,
+    "contradiction_mean": 0.0,
+    "label_counts": {
+     "SUPPORTED": 0,
+     "CONTRADICTED": 0,
+     "NOT_ADDRESSED": 1330,
+     "UNPARSEABLE": 0
+    },
+    "judge": "gemma4:31b",
+    "judge_calibration_passed": true,
+    "judge_calibration_accuracy": 1.0
+   }
+  },
+  {
+   "model": "granite-4.2-8b",
+   "variant": "base",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.563,
+   "diagnosis_accuracy_ci": [
+    0.5174,
+    0.6077
+   ],
+   "macro_f1": 0.3698,
+   "checked_acceptance": 0.0,
+   "checked_acceptance_ci": [
+    -0.0,
+    0.0115
+   ],
+   "joint_success": 0.0022,
+   "status": {
+    "insufficient_information": 176,
+    "violated": 281,
+    "valid": 3
+   },
+   "violations_by_rule": {
+    "R-APP-001": 273,
+    "R-GEN-001": 8,
+    "R-APP-002": 8
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 1.881,
+    "min": 1,
+    "max": 4,
+    "per_criterion": {
+     "coherence": 1.434,
+     "relevance": 1.49,
+     "fluency": 3.483,
+     "groundedness": 1.115
+    },
+    "judge": "gemma4:31b"
+   }
+  },
+  {
+   "model": "granite-4.2-8b",
+   "variant": "rag",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.5413,
+   "diagnosis_accuracy_ci": [
+    0.4956,
+    0.5863
+   ],
+   "macro_f1": 0.3344,
+   "checked_acceptance": 0.0,
+   "checked_acceptance_ci": [
+    -0.0,
+    0.0115
+   ],
+   "joint_success": 0.0065,
+   "status": {
+    "insufficient_information": 155,
+    "violated": 301,
+    "valid": 4
+   },
+   "violations_by_rule": {
+    "R-APP-001": 299,
+    "R-APP-002": 9,
+    "R-GEN-001": 2
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 1.855,
+    "min": 1,
+    "max": 3.75,
+    "per_criterion": {
+     "coherence": 1.396,
+     "relevance": 1.467,
+     "fluency": 3.45,
+     "groundedness": 1.109
+    },
+    "judge": "gemma4:31b"
+   },
+   "faithfulness": {
+    "n_plans": 460,
+    "n_plans_scored": 456,
+    "n_plans_without_decisions": 4,
+    "faithfulness_mean": 0.0,
+    "contradiction_mean": 0.0,
+    "label_counts": {
+     "SUPPORTED": 0,
+     "CONTRADICTED": 0,
+     "NOT_ADDRESSED": 890,
+     "UNPARSEABLE": 0
+    },
+    "judge": "gemma4:31b",
+    "judge_calibration_passed": true,
+    "judge_calibration_accuracy": 1.0
+   }
+  },
+  {
+   "model": "Ministral-3-8B-Instruct-2512-BF16",
+   "variant": "base",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.3717,
+   "diagnosis_accuracy_ci": [
+    0.3288,
+    0.4168
+   ],
+   "macro_f1": 0.3247,
+   "checked_acceptance": 0.0211,
+   "checked_acceptance_ci": [
+    0.0103,
+    0.043
+   ],
+   "joint_success": 0.0283,
+   "status": {
+    "insufficient_information": 391,
+    "violated": 56,
+    "valid": 13
+   },
+   "violations_by_rule": {
+    "R-DIV-002": 32,
+    "R-GEN-001": 23,
+    "R-APP-002": 1,
+    "R-APP-003": 1
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 1.798,
+    "min": 1,
+    "max": 4,
+    "per_criterion": {
+     "coherence": 1.48,
+     "relevance": 1.443,
+     "fluency": 3.117,
+     "groundedness": 1.146
+    },
+    "judge": "gemma4:31b"
+   }
+  },
+  {
+   "model": "Ministral-3-8B-Instruct-2512-BF16",
+   "variant": "rag",
+   "n": 460,
+   "missing": 0,
+   "diagnosis_accuracy": 0.3022,
+   "diagnosis_accuracy_ci": [
+    0.262,
+    0.3456
+   ],
+   "macro_f1": 0.1882,
+   "checked_acceptance": 0.0181,
+   "checked_acceptance_ci": [
+    0.0083,
+    0.039
+   ],
+   "joint_success": 0.013,
+   "status": {
+    "insufficient_information": 450,
+    "violated": 4,
+    "valid": 6
+   },
+   "violations_by_rule": {
+    "R-GEN-001": 2,
+    "R-DIV-002": 1,
+    "R-APP-002": 1
+   },
+   "geval": {
+    "n": 460,
+    "n_unscored": 0,
+    "mean": 1.488,
+    "min": 1,
+    "max": 3.75,
+    "per_criterion": {
+     "coherence": 1.322,
+     "relevance": 1.346,
+     "fluency": 2.148,
+     "groundedness": 1.137
+    },
+    "judge": "gemma4:31b"
+   },
+   "faithfulness": {
+    "n_plans": 460,
+    "n_plans_scored": 460,
+    "n_plans_without_decisions": 0,
+    "faithfulness_mean": 0.0,
+    "contradiction_mean": 0.0,
+    "label_counts": {
+     "SUPPORTED": 0,
+     "CONTRADICTED": 0,
+     "NOT_ADDRESSED": 850,
+     "UNPARSEABLE": 0
+    },
+    "judge": "gemma4:31b",
+    "judge_calibration_passed": true,
+    "judge_calibration_accuracy": 1.0
+   }
+  }
+ ]
+}
