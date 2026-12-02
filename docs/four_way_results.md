@@ -33,30 +33,38 @@ text left the machine. This folder holds aggregate results only, with no per-cas
 | Model | Variant | Diagnosis accuracy [95% CI] | Macro-F1 | Z3 checked acceptance [95% CI] | Joint success | G-Eval (1-5) | Faithfulness |
 |---|---|---|---|---|---|---|---|
 | Qwen3.5-9B | base | 92.2% [89.4, 94.3] | 0.892 | 6.6% [4.4, 9.7] | 5.9% | 2.80 | - |
-| Qwen3.5-9B | +RAG | 93.7% [91.1, 95.6] | 0.910 | 6.6% [4.4, 9.7] | 6.1% | 2.76 | pending |
+| Qwen3.5-9B | +RAG | 93.7% [91.1, 95.6] | 0.910 | 6.6% [4.4, 9.7] | 6.1% | 2.76 | 0.0215 |
 | Qwen3.5-9B | +FT | 94.8% [92.4, 96.5] | 0.925 | **19.6%** [15.8, 24.2] | **17.0%** | 3.08 | - |
-| Qwen3.5-9B | +RAG+FT | **95.0%** [92.6, 96.7] | **0.929** | 18.4% [14.7, 23.0] | 16.3% | 3.08 | pending |
+| Qwen3.5-9B | +RAG+FT | **95.0%** [92.6, 96.7] | **0.929** | 18.4% [14.7, 23.0] | 16.3% | 3.08 | 0.0182 |
 | Llama 3.1 8B | base | 75.0% [70.9, 78.7] | 0.725 | 5.4% [3.4, 8.3] | 6.1% | 2.22 | - |
-| Llama 3.1 8B | +RAG | 79.8% [75.9, 83.2] | 0.763 | 4.8% [3.0, 7.6] | 7.0% | 2.25 | pending |
+| Llama 3.1 8B | +RAG | 79.8% [75.9, 83.2] | 0.763 | 4.8% [3.0, 7.6] | 7.0% | 2.25 | 0.0279 |
 | Llama 3.1 8B | +FT | 92.6% [89.9, 94.7] | 0.896 | 19.4% [15.5, 23.9] | 16.5% | 3.08 | - |
-| Llama 3.1 8B | +RAG+FT | 92.6% [89.9, 94.7] | 0.894 | 18.8% [14.9, 23.3] | 16.3% | 3.06 | pending |
+| Llama 3.1 8B | +RAG+FT | 92.6% [89.9, 94.7] | 0.894 | 18.8% [14.9, 23.3] | 16.3% | 3.06 | 0.0149 |
 | Granite 4.2 8B | base | 80.9% [77.0, 84.2] | 0.749 | 3.0% [1.6, 5.4] | 2.6% | 2.83 | - |
-| Granite 4.2 8B | +RAG | 78.7% [74.7, 82.2] | 0.724 | 1.2% [0.5, 3.0] | 1.5% | 2.83 | pending |
+| Granite 4.2 8B | +RAG | 78.7% [74.7, 82.2] | 0.724 | 1.2% [0.5, 3.0] | 1.5% | 2.83 | 0.0277 |
 | Granite 4.2 8B | +FT | 93.3% [90.6, 95.2] | 0.901 | 18.8% [14.9, 23.3] | 16.1% | 3.07 | - |
-| Granite 4.2 8B | +RAG+FT | 93.9% [91.3, 95.8] | 0.911 | 19.1% [15.2, 23.6] | 16.5% | 3.08 | pending |
+| Granite 4.2 8B | +RAG+FT | 93.9% [91.3, 95.8] | 0.911 | 19.1% [15.2, 23.6] | 16.5% | 3.08 | 0.0122 |
 | Ministral 3 8B | base | 89.6% [86.4, 92.0] | 0.869 | 14.9% [11.5, 19.1] | 12.0% | 3.00 | - |
-| Ministral 3 8B | +RAG | 88.3% [85.0, 90.9] | 0.852 | 11.9% [8.9, 15.8] | 10.0% | 2.92 | pending |
+| Ministral 3 8B | +RAG | 88.3% [85.0, 90.9] | 0.852 | 11.9% [8.9, 15.8] | 10.0% | 2.92 | 0.0232 |
 | Ministral 3 8B | +FT | 92.8% [90.1, 94.9] | 0.893 | 19.4% [15.5, 23.9] | 16.3% | **3.09** | - |
-| Ministral 3 8B | +RAG+FT | 92.2% [89.4, 94.3] | 0.886 | 19.1% [15.2, 23.6] | 16.1% | 3.08 | pending |
+| Ministral 3 8B | +RAG+FT | 92.2% [89.4, 94.3] | 0.886 | 19.1% [15.2, 23.6] | 16.1% | 3.08 | 0.0068 |
 
 **G-Eval** scored all 460 plans in every cell. No plan used the neutral fallback for an unparseable judge answer
 (`n_with_fallback` = 0 in all 16 cells). 22 of the 7,360 plans lost one criterion to a judge network error; the mean
 for those plans uses the remaining criteria (`n_with_error` in the summary).
 
-**Faithfulness is pending a re-judge.** The values from the first run (0.007-0.028) were labelled with the parser
-before the whole-word `parse_label` fix (ee5a46c), and the raw judge text was not saved, so they cannot be corrected
-in place. They are kept in `results/` but not reported here. The calibration with the fixed probes passed 9/9; the
-re-judge of the 8 RAG cells is `four_way.py judge --metrics faithfulness --force faithfulness` (about 4 h).
+**Faithfulness** is the share of plan decisions that the judge marks SUPPORTED by the retrieved guideline passages
+(RAG variants only). The first-run labels predated the whole-word `parse_label` fix (ee5a46c), so all 8 RAG cells
+were re-judged on 2026-12-01 with `four_way.py judge --metrics faithfulness --force faithfulness`, after the judge
+passed calibration 9/9. The re-judge reproduced the first-run labels exactly (identical label counts in all 8
+cells, 0 UNPARSEABLE), so the parser fix did not change any reported value. Plans without decisions are not scored.
+
+| Model | +RAG: SUPPORTED / CONTRADICTED / NOT_ADDRESSED | +RAG+FT: SUPPORTED / CONTRADICTED / NOT_ADDRESSED | +RAG+FT plans without decisions |
+|---|---|---|---|
+| Qwen3.5-9B | 16 / 22 / 1,132 (96.8% not addressed) | 7 / 0 / 957 (99.3%) | 112 of 460 |
+| Llama 3.1 8B | 39 / 58 / 1,442 (93.7%) | 6 / 0 / 962 (99.4%) | 102 of 460 |
+| Granite 4.2 8B | 23 / 20 / 1,080 (96.2%) | 8 / 1 / 976 (99.1%) | 104 of 460 |
+| Ministral 3 8B | 21 / 28 / 1,134 (95.9%) | 3 / 1 / 959 (99.6%) | 116 of 460 |
 
 ## Paired tests (McNemar, same 460 cases)
 
@@ -88,6 +96,12 @@ outside the rule catalog).
    It is not evidence of independent clinical reasoning.
 5. **Ministral is the most guideline-compliant base model** (14.9% acceptance, G-Eval 3.00), mostly because it
    rarely misses R-APP-001 (pre-operative antibiotic for appendectomy).
+6. **Faithfulness is low mainly because the retrieved passages rarely address the plan's decisions.** Faithfulness
+   is 0.007-0.028 in all 8 RAG cells, and 94-100% of the judged decisions are NOT_ADDRESSED. The judge seldom finds
+   a passage that supports or contradicts a decision, so the metric reflects how well the top-3 guideline passages
+   cover the plan more than whether the plan is unfaithful to them. Contradictions are also rare (mean contradiction
+   rate at most 0.044, Llama +RAG). +RAG+FT scores lower than +RAG for every model; its template plans leave
+   102-116 plans per model with no decision to judge.
 
 ### Fine-tuned adapters
 
