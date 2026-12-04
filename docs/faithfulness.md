@@ -1,7 +1,7 @@
 # Claim-level faithfulness (RAG variants only)
 
 **Module:** [`src/clinverify/eval/faithfulness.py`](../src/clinverify/eval/faithfulness.py)  
-**Applies to:** A+RAG and A+RAG+FT variants — plans generated with guideline retrieval.
+**Applies to:** the +RAG and +RAG+FT variants, that is, plans generated with guideline retrieval.
 
 ## What it measures
 
@@ -52,7 +52,7 @@ Before scoring any variant, run the 9 known-answer probes. A judge passes if:
 This catches judges that label everything `SUPPORTED` (a 1B model did this in a synthetic run, producing faithfulness = 1.0 for every variant).
 
 ```bash
-python - <<'EOF'
+PYTHONPATH=src python - <<'EOF'
 from clinverify.eval.faithfulness import ollama_judge, calibrate
 import json
 j = ollama_judge("gemma4:31b", host="http://127.0.0.1:11434")
@@ -70,7 +70,7 @@ The probes use the team-written recommendation text from the rule catalog as the
 | `preoperative_antibiotic` | give a single antibiotic dose before surgery as prophylaxis |
 | `appendectomy` | perform an appendectomy |
 | `cholecystectomy_during_admission` | remove the gallbladder (cholecystectomy) before discharge |
-| `ercp` | perform ERCP |
+| `ercp` | perform ERCP (endoscopic retrograde cholangiopancreatography) |
 | `parenteral_nutrition` | give parenteral (intravenous) nutrition |
 | `colonoscopy_after_recovery` | plan a colonoscopy after recovery |
 | `postop_antibiotic_days` (surgery cases) | give N day(s) of antibiotics after surgery |
@@ -81,11 +81,6 @@ The RAG corpus is public guideline text that the rule catalog already cites (WSE
 
 ## Results
 
-**Status: not yet run on the full validation split.** Results to be filled once A+RAG plans are scored.
-
-| Variant | n plans | Faithfulness (mean) | Contradiction (mean) | Judge | Date |
-|---|---|---|---|---|---|
-| A+RAG | — | — | — | — | — |
-| A+RAG+FT | — | — | — | — | — |
+**Status: pending.** The four-way comparison ([`four_way_results.md`](four_way_results.md)) lists faithfulness for the +RAG and +RAG+FT rows as pending a re-judge. Report values from that file once they are in; none are copied here.
 
 Record the judge model and calibration result alongside any reported faithfulness score.

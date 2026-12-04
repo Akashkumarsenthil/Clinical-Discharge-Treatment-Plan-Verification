@@ -19,22 +19,24 @@ python scripts/paired_test.py \
     --cohort validation
 ```
 
-Output (JSON to stdout):
+Output (JSON to stdout). The numbers below are **made up** (20 invented cases) to show the shape only; they are not a result of this project:
 
 ```json
 {
   "outcome": "checked_acceptance",
-  "n_cases": 336,
-  "rate_a": 0.146,
-  "rate_b": 0.188,
-  "both": 38,
-  "only_a": 11,
-  "only_b": 25,
-  "neither": 262,
-  "discordant": 36,
-  "p_value_exact": 0.031
+  "n_cases": 20,
+  "rate_a": 0.3,
+  "rate_b": 0.45,
+  "both": 5,
+  "only_a": 1,
+  "only_b": 4,
+  "neither": 10,
+  "discordant": 5,
+  "p_value_exact": 0.375
 }
 ```
+
+The Model A against Model E paired test has not been run: it needs Model E's per-case result file. Until it is, that gap is reported as not statistically established (`baseline_requirements_check.md`). The four-way paired tests are in `four_way_mcnemar.json`.
 
 ## Flags
 

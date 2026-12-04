@@ -1,6 +1,6 @@
 # Model C: LLM-Modulo repair loop
 
-**Status:** implemented and run on the validation split (see [`docs/structured_only_ablation.md`](structured_only_ablation.md) for results with labs-only input).  
+**Status:** implemented. The only results in the repository are from the labs-only ablation on the validation split ([`structured_only_ablation.md`](structured_only_ablation.md), Qwen2.5-32B). No full-record Model C validation result is recorded yet.  
 **Reference:** Kambhampati et al. 2024 — LLM-Modulo (LLM + external verifier in the loop).  
 **Code:** [`src/clinverify/models/model_c.py`](../src/clinverify/models/model_c.py) · [`scripts/generate_model_c_plans.py`](../scripts/generate_model_c_plans.py)
 
